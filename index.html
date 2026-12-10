@@ -171,8 +171,8 @@ html.compact .sw i{width:26px;height:26px}
 /* phones only: godparent intro wraps like the colour-theme lines; every name stays on one line in slim, equal-height chips */
 @media(max-width:520px){.c-list .lead br{display:none}.gpn{white-space:nowrap;padding:var(--gpv,6px) 26px;position:relative;justify-content:center;text-align:center;border-radius:999px;line-height:1.25}}
 
-/* phones only — VERSION 2: soft-filled boxes (no dashed borders), one column, heart pinned left, name centred */
-@media(max-width:520px){.gp-inner.one .gpc{width:80%}.gpn{background:#F9E9EE;border:0;border-radius:14px;box-shadow:none;color:var(--ink)}.gpn:before{color:var(--deep)}.gpn.tap{background:#FBDDE7}}
+/* phones only — VERSION 3: soft-filled boxes, two columns (Ninang left / Ninong right), no hearts so the names can stay large */
+@media(max-width:520px){.gp-inner:not(.one){width:calc(100% + 12px);margin:0 -6px;gap:0 6px}.gpn{padding:var(--gpv,5px) 6px;background:#F9E9EE;border:0;border-radius:12px;box-shadow:none;color:var(--ink)}.gpn:before{display:none}.gpn.tap{background:#FBDDE7}}
 /* finale */
 .c-final{justify-content:space-between}
 .fin-top{display:flex;flex-direction:column;align-items:center;gap:8px}
@@ -544,14 +544,15 @@ const fill=(id,list)=>{const g=$('#'+id);list.forEach(o=>g.appendChild(fig(o)))}
 fill('girls',GIRL_COLORS.map(([n,c,f])=>({src:`${I}${f}.jpeg`,alt:n,cap:n})));
 fill('boys',BOY_COLORS.map(([n,c,f])=>({src:`${I}${f}.jpeg`,alt:n,cap:n})));
 /* godparents: web = every page shows Ninang (left) and Ninong (right), 5 names per column (25 names = 5/5/5/5/5).
-   phones = one column per page: all Ninangs first, then all Ninongs, split as evenly as possible with the last page taking the extra (25 names = 9/8/8 each) */
+   phones = Ninang left / Ninong right like the web, split as evenly as possible (25 names = 9/8/8 per column) */
 (()=>{const GP_PER=5,GP_MAXM=9,cols=[['Ninang',[]],['Ninong',[]]];
  (C.godparents||[]).forEach(g=>{const n=((g&&g.name)||'').trim();if(n)cols[/ninang/i.test(g.role||'')?0:1][1].push(n)});
  const any=cols.some(c=>c[1].length),anchor=[...document.querySelectorAll('#book>.page')].find(p=>p.dataset.label==='Little Moments'),phone=innerWidth<=520;
  const specs=[];
  if(!any)specs.push({cols:cols.map(([r])=>[r,['To be announced','To be announced','To be announced','To be announced']])});
- else if(phone)cols.forEach(([r,names])=>{if(!names.length)return;const k=Math.ceil(names.length/GP_MAXM),base=Math.floor(names.length/k),extra=names.length%k;let at=0;
-  for(let p=0;p<k;p++){const sz=base+(p<extra?1:0);specs.push({cols:[[r,names.slice(at,at+sz)]],one:true});at+=sz}});
+ else if(phone){const sizes=names=>{const k=Math.ceil(names.length/GP_MAXM),base=Math.floor(names.length/k),extra=names.length%k;return Array.from({length:k},(_,p)=>base+(p<extra?1:0))};
+  const sz=cols.map(([r,n])=>sizes(n)),at=cols.map(()=>0),np=Math.max(...sz.map(x=>x.length));
+  for(let p=0;p<np;p++)specs.push({cols:cols.map(([r,names],c)=>{const n=sz[c][p]||0,o=[r,names.slice(at[c],at[c]+n)];at[c]+=n;return o})})}
  else{const np=Math.max(1,...cols.map(c=>Math.ceil(c[1].length/GP_PER)));for(let p=0;p<np;p++)specs.push({cols:cols.map(([r,names])=>[r,names.slice(p*GP_PER,(p+1)*GP_PER)])})}
  specs.forEach(spec=>{
   const sec=document.createElement('section');sec.className='page';sec.dataset.label='Godparents';
@@ -658,12 +659,12 @@ function layout(){
   const wBad=()=>gps.some(i=>[...i.querySelectorAll('.gpn')].some(ch=>ch.scrollWidth>ch.clientWidth+1)),hBad=()=>gps.some(i=>{const c=i.closest('.card');return c.scrollHeight>c.clientHeight+1});
   if(!mob){apply();for(let n=0;n<120&&(wBad()||hBad())&&fs>7.5;n++){if(wBad())fs-=.25;else if(gap>4)gap-=1;else fs-=.25;apply()}}
   else{/* phones: every name on one line (text size shrinks only as much as the longest name needs); slim chips, spare height goes into the spacing between names */
-   const chips=gps.flatMap(i=>[...i.querySelectorAll('.gpn')]);let pv=6,g=12;
+   const chips=gps.flatMap(i=>[...i.querySelectorAll('.gpn')]);let pv=5,g=8;
    const ap=()=>{gps.forEach(i=>{i.style.setProperty('--gfs',fs+'px');i.style.setProperty('--ggap',g+'px');i.style.setProperty('--gpv',pv+'px');i.style.minHeight=''});
     chips.forEach(c=>c.style.minHeight='');const mx=Math.max(0,...chips.map(c=>c.offsetHeight));chips.forEach(c=>c.style.minHeight=mx+'px')};
    ap();
    for(let n=0;n<160&&(wBad()||hBad())&&fs>7.5;n++){if(wBad())fs-=.25;else if(g>4)g--;else fs-=.25;ap()}
-   if(!wBad()&&!hBad())for(let n=0;n<60;n++){const sp=pv,sg=g;if(g<20&&(g<=12+(pv-6)*2||pv>=8))g++;else if(pv<8)pv++;else break;ap();if(hBad()){pv=sp;g=sg;ap();break}}}
+   if(!wBad()&&!hBad())for(let n=0;n<60;n++){const sp=pv,sg=g;if(g<14&&(g<=8+(pv-5)*2||pv>=7))g++;else if(pv<7)pv++;else break;ap();if(hBad()){pv=sp;g=sg;ap();break}}}
   const mh=Math.max(...gps.map(i=>i.offsetHeight));gps.forEach(i=>i.style.minHeight=mh+'px')}}
  fitFinale();
 }
