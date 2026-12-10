@@ -171,8 +171,8 @@ html.compact .sw i{width:26px;height:26px}
 /* phones only: godparent intro wraps like the colour-theme lines; every name stays on one line in slim, equal-height chips */
 @media(max-width:520px){.c-list .lead br{display:none}.gpn{white-space:nowrap;padding:var(--gpv,6px) 26px;position:relative;justify-content:center;text-align:center;border-radius:999px;line-height:1.25}}
 
-/* phones only — VERSION 1: plain centered list, no boxes; a small heart sits between names */
-@media(max-width:520px){.gp-inner.one .gpc{width:100%}.gpn{background:transparent;border:0;border-radius:12px;box-shadow:none;overflow:visible;padding:var(--gpv,4px) 8px;color:var(--ink)}.gpn:before{display:none}.gpn:not(:last-child):after{content:"♡";position:absolute;left:50%;top:calc(100% + var(--ggap,12px)/2);transform:translate(-50%,-50%);font-size:.72em;font-style:normal;line-height:1;color:var(--sand)}}
+/* phones only — VERSION 2: soft-filled boxes (no dashed borders), one column, heart pinned left, name centred */
+@media(max-width:520px){.gp-inner.one .gpc{width:80%}.gpn{background:#F9E9EE;border:0;border-radius:14px;box-shadow:none;color:var(--ink)}.gpn:before{color:var(--deep)}.gpn.tap{background:#FBDDE7}}
 /* finale */
 .c-final{justify-content:space-between}
 .fin-top{display:flex;flex-direction:column;align-items:center;gap:8px}
@@ -658,12 +658,12 @@ function layout(){
   const wBad=()=>gps.some(i=>[...i.querySelectorAll('.gpn')].some(ch=>ch.scrollWidth>ch.clientWidth+1)),hBad=()=>gps.some(i=>{const c=i.closest('.card');return c.scrollHeight>c.clientHeight+1});
   if(!mob){apply();for(let n=0;n<120&&(wBad()||hBad())&&fs>7.5;n++){if(wBad())fs-=.25;else if(gap>4)gap-=1;else fs-=.25;apply()}}
   else{/* phones: every name on one line (text size shrinks only as much as the longest name needs); slim chips, spare height goes into the spacing between names */
-   const chips=gps.flatMap(i=>[...i.querySelectorAll('.gpn')]);let pv=4,g=16;fs*=1.25;
+   const chips=gps.flatMap(i=>[...i.querySelectorAll('.gpn')]);let pv=6,g=12;
    const ap=()=>{gps.forEach(i=>{i.style.setProperty('--gfs',fs+'px');i.style.setProperty('--ggap',g+'px');i.style.setProperty('--gpv',pv+'px');i.style.minHeight=''});
     chips.forEach(c=>c.style.minHeight='');const mx=Math.max(0,...chips.map(c=>c.offsetHeight));chips.forEach(c=>c.style.minHeight=mx+'px')};
    ap();
    for(let n=0;n<160&&(wBad()||hBad())&&fs>7.5;n++){if(wBad())fs-=.25;else if(g>4)g--;else fs-=.25;ap()}
-   if(!wBad()&&!hBad())for(let n=0;n<60;n++){const sp=pv,sg=g;if(g<28)g++;else break;ap();if(hBad()){pv=sp;g=sg;ap();break}}}
+   if(!wBad()&&!hBad())for(let n=0;n<60;n++){const sp=pv,sg=g;if(g<20&&(g<=12+(pv-6)*2||pv>=8))g++;else if(pv<8)pv++;else break;ap();if(hBad()){pv=sp;g=sg;ap();break}}}
   const mh=Math.max(...gps.map(i=>i.offsetHeight));gps.forEach(i=>i.style.minHeight=mh+'px')}}
  fitFinale();
 }
