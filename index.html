@@ -171,6 +171,8 @@ html.compact .sw i{width:26px;height:26px}
 /* phones only: godparent intro wraps like the colour-theme lines; every name stays on one line in slim, equal-height chips */
 @media(max-width:520px){.c-list .lead br{display:none}.gpn{white-space:nowrap;padding:var(--gpv,6px) 26px;position:relative;justify-content:center;text-align:center;border-radius:999px;line-height:1.25}}
 
+/* phones only — VERSION 1: plain centered list, no boxes; a small heart sits between names */
+@media(max-width:520px){.gp-inner.one .gpc{width:100%}.gpn{background:transparent;border:0;border-radius:12px;box-shadow:none;overflow:visible;padding:var(--gpv,4px) 8px;color:var(--ink)}.gpn:before{display:none}.gpn:not(:last-child):after{content:"♡";position:absolute;left:50%;top:calc(100% + var(--ggap,12px)/2);transform:translate(-50%,-50%);font-size:.72em;font-style:normal;line-height:1;color:var(--sand)}}
 /* finale */
 .c-final{justify-content:space-between}
 .fin-top{display:flex;flex-direction:column;align-items:center;gap:8px}
@@ -542,14 +544,14 @@ const fill=(id,list)=>{const g=$('#'+id);list.forEach(o=>g.appendChild(fig(o)))}
 fill('girls',GIRL_COLORS.map(([n,c,f])=>({src:`${I}${f}.jpeg`,alt:n,cap:n})));
 fill('boys',BOY_COLORS.map(([n,c,f])=>({src:`${I}${f}.jpeg`,alt:n,cap:n})));
 /* godparents: web = every page shows Ninang (left) and Ninong (right), 5 names per column (25 names = 5/5/5/5/5).
-   phones = one column per page: all Ninangs first, then all Ninongs, split as evenly as possible with the last page taking the extra (25 names = 6/6/6/7 each) */
-(()=>{const GP_PER=5,GP_MAXM=7,cols=[['Ninang',[]],['Ninong',[]]];
+   phones = one column per page: all Ninangs first, then all Ninongs, split as evenly as possible with the last page taking the extra (25 names = 9/8/8 each) */
+(()=>{const GP_PER=5,GP_MAXM=9,cols=[['Ninang',[]],['Ninong',[]]];
  (C.godparents||[]).forEach(g=>{const n=((g&&g.name)||'').trim();if(n)cols[/ninang/i.test(g.role||'')?0:1][1].push(n)});
  const any=cols.some(c=>c[1].length),anchor=[...document.querySelectorAll('#book>.page')].find(p=>p.dataset.label==='Little Moments'),phone=innerWidth<=520;
  const specs=[];
  if(!any)specs.push({cols:cols.map(([r])=>[r,['To be announced','To be announced','To be announced','To be announced']])});
  else if(phone)cols.forEach(([r,names])=>{if(!names.length)return;const k=Math.ceil(names.length/GP_MAXM),base=Math.floor(names.length/k),extra=names.length%k;let at=0;
-  for(let p=0;p<k;p++){const sz=base+(p>=k-extra?1:0);specs.push({cols:[[r,names.slice(at,at+sz)]],one:true});at+=sz}});
+  for(let p=0;p<k;p++){const sz=base+(p<extra?1:0);specs.push({cols:[[r,names.slice(at,at+sz)]],one:true});at+=sz}});
  else{const np=Math.max(1,...cols.map(c=>Math.ceil(c[1].length/GP_PER)));for(let p=0;p<np;p++)specs.push({cols:cols.map(([r,names])=>[r,names.slice(p*GP_PER,(p+1)*GP_PER)])})}
  specs.forEach(spec=>{
   const sec=document.createElement('section');sec.className='page';sec.dataset.label='Godparents';
@@ -656,12 +658,12 @@ function layout(){
   const wBad=()=>gps.some(i=>[...i.querySelectorAll('.gpn')].some(ch=>ch.scrollWidth>ch.clientWidth+1)),hBad=()=>gps.some(i=>{const c=i.closest('.card');return c.scrollHeight>c.clientHeight+1});
   if(!mob){apply();for(let n=0;n<120&&(wBad()||hBad())&&fs>7.5;n++){if(wBad())fs-=.25;else if(gap>4)gap-=1;else fs-=.25;apply()}}
   else{/* phones: every name on one line (text size shrinks only as much as the longest name needs); slim chips, spare height goes into the spacing between names */
-   const chips=gps.flatMap(i=>[...i.querySelectorAll('.gpn')]);let pv=6,g=12;
+   const chips=gps.flatMap(i=>[...i.querySelectorAll('.gpn')]);let pv=4,g=16;fs*=1.25;
    const ap=()=>{gps.forEach(i=>{i.style.setProperty('--gfs',fs+'px');i.style.setProperty('--ggap',g+'px');i.style.setProperty('--gpv',pv+'px');i.style.minHeight=''});
     chips.forEach(c=>c.style.minHeight='');const mx=Math.max(0,...chips.map(c=>c.offsetHeight));chips.forEach(c=>c.style.minHeight=mx+'px')};
    ap();
    for(let n=0;n<160&&(wBad()||hBad())&&fs>7.5;n++){if(wBad())fs-=.25;else if(g>4)g--;else fs-=.25;ap()}
-   if(!wBad()&&!hBad())for(let n=0;n<60;n++){const sp=pv,sg=g;if(g<20&&(g<=12+(pv-6)*2||pv>=8))g++;else if(pv<8)pv++;else break;ap();if(hBad()){pv=sp;g=sg;ap();break}}}
+   if(!wBad()&&!hBad())for(let n=0;n<60;n++){const sp=pv,sg=g;if(g<28)g++;else break;ap();if(hBad()){pv=sp;g=sg;ap();break}}}
   const mh=Math.max(...gps.map(i=>i.offsetHeight));gps.forEach(i=>i.style.minHeight=mh+'px')}}
  fitFinale();
 }
