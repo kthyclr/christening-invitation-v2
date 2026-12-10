@@ -602,7 +602,7 @@ function buildGP(vw,vh,ah){
 {const all=(C.gallery||[]).map((s,i)=>({src:s,alt:'Maria Ysabel photo '+(i+1),cap:'',txt:'✿'}));let last=$('#c6').parentElement;const first=last.cloneNode(true);
  fill('gal',all.slice(0,6));
  for(let k=1;k*6<all.length;k++){const p=first.cloneNode(true),id=k+1;p.firstElementChild.id='c6-'+id;p.querySelector('.grid').id='gal'+id;last.after(p);last=p;fill('gal'+id,all.slice(k*6,k*6+6))}}
-fill('gifts',[['cetaphil','Cetaphil Lotion & Body Wash'],['diaper','EQ Premium Pants (Size Large)'],['dress','Dress (9–12 months or 1 year)'],['onesies','Onesies / Frogsuit (9–12 months or 1 year)'],['wipes','WaterWipes (EQ brand)'],['biolane','Biolane Shampoo'],['educational_toys','Educational Books or Toys'],['money','Money']].map(([f,t])=>({src:`${I}${f}.jpeg`,alt:t,cap:t,ratio:.75})));
+fill('gifts',[['cetaphil','Cetaphil Lotion & Body Wash'],['diaper','EQ Premium Pants (Size Large)'],['dress','Dress (9–12 months or 1 year)'],['onesies','Onesies / Frogsuit (9–12 months or 1 year)'],['wipes','EQ WaterWipes'],['biolane','Biolane Shampoo'],['educational_toys','Educational Books or Toys'],['money','Money']].map(([f,t])=>({src:`${I}${f}.jpeg`,alt:t,cap:t,ratio:.75})));
 /* main photo */
 const mpf=fig({src:C.mainPhoto,alt:'Baby Maria Ysabel',cap:'Maria Ysabel',txt:'Photo coming soon'});$('#mainPhoto').appendChild(mpf.fr);
 
